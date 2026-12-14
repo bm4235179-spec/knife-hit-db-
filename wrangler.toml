@@ -1,8 +1,8 @@
-name = "knife-hit-db"
+name = "knife-hit-1v1"
 main = "worker.js"
 compatibility_date = "2026-01-01"
 
 [[d1_databases]]
 binding = "DB"
 database_name = "Knife-hit-db"
-database_id = "ASLI_DATABASE_ID_YAHAN_DALEIN"
+database_id = "1bb4b593-92c9-4309-a599-ba3469fd3e00"
