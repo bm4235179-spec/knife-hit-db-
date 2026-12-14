@@ -60,6 +60,43 @@ export default {
       }
     }
 
+    if (url.pathname === "/api/result" && request.method === "GET") {
+      try {
+        const rawCode = String(url.searchParams.get("room_code") || "").trim();
+        if (!rawCode) {
+          return new Response(JSON.stringify({ ok: false, error: "room_code is required" }), {
+            status: 400,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+
+        const row = await env.DB.prepare(
+          `SELECT * FROM match_results
+           WHERE room_code = ?1 OR room_code LIKE ?2
+           ORDER BY played_at DESC
+           LIMIT 1`
+        )
+          .bind(rawCode, `${rawCode}-%`)
+          .first();
+
+        if (!row) {
+          return new Response(JSON.stringify({ ok: false, error: "Match not found" }), {
+            status: 404,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+
+        return new Response(JSON.stringify({ ok: true, match: row }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      } catch (err) {
+        return new Response(JSON.stringify({ ok: false, error: err.message }), {
+          status: 500,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+    }
+
     if (url.pathname === "/api/results" && request.method === "GET") {
       try {
         const { results } = await env.DB.prepare(
